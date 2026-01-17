@@ -1,0 +1,1372 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rune System Prototype</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #1e1e2e 0%, #2d2d44 100%);
+            color: #e0e0e0;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        h1 {
+            text-align: center;
+            margin-bottom: 30px;
+            color: #fff;
+            font-size: 2.5em;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
+        }
+
+        .controls {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+        
+        .control-row {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        button {
+            padding: 12px 24px;
+            font-size: 16px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            background: #4a5568;
+            color: white;
+            transition: all 0.3s;
+            font-weight: 600;
+        }
+
+        button:hover:not(:disabled) {
+            background: #5a6578;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.3);
+        }
+
+        button:active:not(:disabled) {
+            transform: translateY(0);
+        }
+
+        button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin-bottom: 30px;
+        }
+
+        @media (max-width: 1024px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .panel {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 12px;
+            padding: 20px;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .panel h2 {
+            margin-bottom: 15px;
+            color: #fff;
+            font-size: 1.5em;
+        }
+
+        .rune-slots {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 20px;
+            padding: 60px;
+            min-height: 500px;
+            position: relative;
+            width: 100%;
+        }
+
+        .rune-slot {
+            width: 140px;
+            height: 140px; /* Match inventory dimensions */
+            position: absolute;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .rune-slot::before {
+            content: '';
+            position: absolute;
+            inset: -3px;
+            background: rgba(255, 255, 255, 0.1);
+            border: 3px dashed rgba(255, 255, 255, 0.3);
+            clip-path: polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%);
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.3);
+            transition: all 0.3s;
+            z-index: 0;
+        }
+
+        .rune-slot::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: rgba(255, 255, 255, 0.1);
+            clip-path: polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%);
+            z-index: -1;
+        }
+
+        .rune-slot-content {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-direction: column;
+            z-index: 1;
+        }
+
+        /* Circular arrangement of 6 hexagons - positioned around a circle */
+        /* Radius: ~180px, angles: 0°, 60°, 120°, 180°, 240°, 300° */
+        .rune-slot[data-slot="1"] {
+            top: 0;
+            left: 50%;
+            transform: translate(-50%, 0);
+        }
+
+        .rune-slot[data-slot="2"] {
+            top: 15%;
+            right: 15%;
+            transform: translate(0, 0);
+        }
+
+        .rune-slot[data-slot="3"] {
+            bottom: 15%;
+            right: 15%;
+            transform: translate(0, 0);
+        }
+
+        .rune-slot[data-slot="4"] {
+            bottom: 0;
+            left: 50%;
+            transform: translate(-50%, 0);
+        }
+
+        .rune-slot[data-slot="5"] {
+            bottom: 15%;
+            left: 15%;
+            transform: translate(0, 0);
+        }
+
+        .rune-slot[data-slot="6"] {
+            top: 15%;
+            left: 15%;
+            transform: translate(0, 0);
+        }
+
+        .rune-slot:hover::before {
+            background: rgba(255, 255, 255, 0.15);
+            border-color: rgba(255, 255, 255, 0.5);
+            box-shadow: 0 6px 12px rgba(0, 0, 0, 0.4);
+        }
+
+        .rune-slot:hover {
+            z-index: 10;
+        }
+
+        .rune-slot[data-slot="1"]:hover {
+            transform: translate(-50%, 0) scale(1.1);
+        }
+
+        .rune-slot[data-slot="4"]:hover {
+            transform: translate(-50%, 0) scale(1.1);
+        }
+
+        .rune-slot[data-slot="2"]:hover,
+        .rune-slot[data-slot="3"]:hover,
+        .rune-slot[data-slot="5"]:hover,
+        .rune-slot[data-slot="6"]:hover {
+            transform: scale(1.1);
+        }
+
+        .rune-slot.filled::before {
+            border-style: solid;
+            border-width: 3px;
+        }
+
+        .rune-slot-number {
+            position: absolute;
+            top: 8px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 14px;
+            color: rgba(255, 255, 255, 0.8);
+            font-weight: bold;
+            background: rgba(0, 0, 0, 0.3);
+            padding: 2px 8px;
+            border-radius: 10px;
+            z-index: 10;
+        }
+
+        .rune-card {
+            width: 100%;
+            height: 100%;
+            border-radius: 0;
+            padding: 8px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            clip-path: polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%);
+            transition: all 0.3s;
+            position: relative;
+            background: rgba(0, 0, 0, 0.3);
+        }
+        
+        .rune-lock-icon {
+            position: absolute;
+            top: 5px;
+            left: 5px;
+            width: 20px;
+            height: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+            color: rgba(255, 255, 255, 0.6);
+            cursor: pointer;
+            z-index: 100;
+            transition: all 0.2s;
+            background: rgba(0, 0, 0, 0.5);
+            border-radius: 3px;
+            pointer-events: auto;
+        }
+        
+        .rune-lock-icon:hover {
+            color: rgba(255, 255, 255, 1);
+            background: rgba(0, 0, 0, 0.7);
+            transform: scale(1.1);
+        }
+        
+        .rune-lock-icon.locked {
+            color: #fbbf24;
+        }
+        
+        .inventory-item {
+            position: relative;
+        }
+        
+        .rune-slot-content {
+            position: relative;
+        }
+
+        .rune-card:hover {
+            transform: scale(1.05);
+        }
+
+        .rune-card.rarity-common { 
+            border: 2px solid #9ca3af;
+            background: rgba(156, 163, 175, 0.1);
+        }
+        .rune-card.rarity-uncommon { 
+            border: 2px solid #10b981;
+            background: rgba(16, 185, 129, 0.1);
+        }
+        .rune-card.rarity-rare { 
+            border: 2px solid #3b82f6;
+            background: rgba(59, 130, 246, 0.1);
+        }
+        .rune-card.rarity-epic { 
+            border: 2px solid #a855f7;
+            background: rgba(168, 85, 247, 0.1);
+        }
+        .rune-card.rarity-legendary { 
+            border: 2px solid #f59e0b;
+            background: rgba(245, 158, 11, 0.1);
+        }
+
+        .rune-set-name {
+            font-size: 14px;
+            font-weight: bold;
+            margin-bottom: 5px;
+            text-align: center;
+        }
+
+        .rune-stars {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 2px;
+            margin: 4px 0;
+        }
+
+        .star-container {
+            display: flex;
+            gap: 2px;
+        }
+
+        .star {
+            font-size: 12px;
+            line-height: 1;
+        }
+
+        .star-filled {
+            color: #fbbf24;
+            text-shadow: 0 0 3px rgba(251, 191, 36, 0.5);
+        }
+
+        .star-empty {
+            color: rgba(255, 255, 255, 0.3);
+        }
+
+        .rune-level {
+            font-size: 12px;
+            color: rgba(255, 255, 255, 0.8);
+        }
+
+        .inventory-tabs {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 15px;
+            flex-wrap: wrap;
+        }
+
+        .inventory-tab {
+            padding: 8px 16px;
+            background: rgba(255, 255, 255, 0.1);
+            border: 2px solid rgba(255, 255, 255, 0.2);
+            border-radius: 6px;
+            color: rgba(255, 255, 255, 0.7);
+            cursor: pointer;
+            transition: all 0.2s;
+            font-size: 14px;
+            font-weight: 500;
+        }
+
+        .inventory-tab:hover {
+            background: rgba(255, 255, 255, 0.15);
+            border-color: rgba(255, 255, 255, 0.3);
+            color: rgba(255, 255, 255, 0.9);
+        }
+
+        .inventory-tab.active {
+            background: rgba(59, 130, 246, 0.3);
+            border-color: #3b82f6;
+            color: #fff;
+        }
+
+        .inventory-set-filters {
+            display: flex;
+            gap: 6px;
+            margin-bottom: 15px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
+        .set-filter-btn {
+            padding: 6px 12px;
+            background: rgba(76, 175, 80, 0.2);
+            border: 2px solid rgba(76, 175, 80, 0.5);
+            border-radius: 6px;
+            color: rgba(255, 255, 255, 0.9);
+            cursor: pointer;
+            transition: all 0.2s;
+            font-size: 12px;
+            font-weight: 500;
+        }
+
+        .set-filter-btn:hover {
+            background: rgba(76, 175, 80, 0.3);
+            border-color: rgba(76, 175, 80, 0.7);
+        }
+
+        .set-filter-btn.active {
+            background: rgba(76, 175, 80, 0.4);
+            border-color: #4caf50;
+            color: #fff;
+        }
+
+        .set-filter-btn:not(.active) {
+            background: rgba(255, 255, 255, 0.05);
+            border-color: rgba(255, 255, 255, 0.2);
+            color: rgba(255, 255, 255, 0.4);
+            opacity: 0.5;
+        }
+
+        .inventory-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+            gap: 15px;
+            max-height: 600px;
+            overflow-y: auto;
+            padding: 10px;
+        }
+
+        .inventory-item {
+            aspect-ratio: 1;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 8px;
+            padding: 10px;
+            cursor: pointer;
+            transition: all 0.3s;
+            position: relative;
+        }
+
+        .inventory-item:hover {
+            background: rgba(255, 255, 255, 0.2);
+            transform: translateY(-5px);
+            box-shadow: 0 8px 16px rgba(0,0,0,0.3);
+        }
+
+        .inventory-item.salvage-mode {
+            cursor: pointer;
+        }
+
+        .inventory-item.selected {
+            background: rgba(59, 130, 246, 0.3);
+            border: 2px solid #3b82f6;
+        }
+
+        .checkmark {
+            position: absolute;
+            top: 5px;
+            right: 5px;
+            width: 24px;
+            height: 24px;
+            background: #10b981;
+            border-radius: 50%;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+            font-size: 16px;
+        }
+
+        .checkbox-empty {
+            position: absolute;
+            top: 5px;
+            right: 5px;
+            width: 24px;
+            height: 24px;
+            border: 2px solid rgba(255, 255, 255, 0.6);
+            border-radius: 4px;
+            background: rgba(255, 255, 255, 0.1);
+            display: none;
+        }
+
+        .inventory-item.salvage-mode .checkbox-empty {
+            display: block;
+        }
+
+        .inventory-item.selected .checkbox-empty {
+            display: none;
+        }
+
+        .inventory-item.selected .checkmark {
+            display: flex;
+        }
+
+        .stats-panel {
+            width: 100%;
+        }
+
+        .stats-display {
+            margin-bottom: 15px;
+        }
+
+        .main-stats {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+            margin-bottom: 12px;
+        }
+
+        .other-stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(100px, 1fr));
+            gap: 6px;
+        }
+
+        .stat-item {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 8px;
+            border-radius: 6px;
+            text-align: center;
+        }
+
+        .main-stats .stat-item {
+            padding: 12px;
+        }
+
+        .stat-label {
+            font-size: 11px;
+            color: rgba(255, 255, 255, 0.7);
+            margin-bottom: 3px;
+        }
+
+        .main-stats .stat-label {
+            font-size: 13px;
+            margin-bottom: 5px;
+        }
+
+        .stat-value {
+            font-size: 16px;
+            font-weight: bold;
+            color: #fff;
+        }
+
+        .main-stats .stat-value {
+            font-size: 22px;
+        }
+
+        .other-stats .stat-label {
+            font-size: 9px;
+        }
+
+        .other-stats .stat-value {
+            font-size: 13px;
+        }
+
+        .set-bonuses {
+            margin-top: 15px;
+        }
+
+        .set-bonus-item {
+            background: rgba(76, 175, 80, 0.2);
+            padding: 6px;
+            border-radius: 4px;
+            margin-bottom: 4px;
+            border-left: 3px solid #4caf50;
+            font-size: 12px;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: #2d2d44;
+            border-radius: 16px;
+            padding: 30px;
+            max-width: 500px;
+            width: 90%;
+            max-height: 90vh;
+            overflow-y: auto;
+            position: relative;
+            border: 2px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .modal-title {
+            font-size: 1.8em;
+            color: #fff;
+        }
+
+        .close-button {
+            background: #ef4444;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            font-size: 24px;
+            line-height: 1;
+            color: #fff;
+            border: none;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0;
+            margin: 0;
+        }
+
+        .close-button:hover {
+            background: #dc2626;
+        }
+
+        .modal-section {
+            margin-bottom: 20px;
+        }
+
+        .modal-separator {
+            height: 1px;
+            background: rgba(255, 255, 255, 0.2);
+            margin-bottom: 15px;
+            margin-top: 5px;
+        }
+
+        .modal-section h3 {
+            color: #fff;
+            margin-bottom: 10px;
+            font-size: 1.2em;
+        }
+
+        .stat-line {
+            padding: 8px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 6px;
+            margin-bottom: 5px;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .modal-buttons {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        .modal-buttons button {
+            flex: 1;
+        }
+        
+        /* Button color coding */
+        #upgradeButton {
+            background: #facc15;
+            color: #000;
+        }
+        
+        #upgradeButton:hover {
+            background: #eab308;
+        }
+        
+        #upgradeButton:disabled {
+            background: #9ca3af;
+            color: #fff;
+            cursor: not-allowed;
+        }
+        
+        /* Coin emoji with dark outline */
+        .coin-emoji {
+            display: inline-block;
+            text-shadow: 
+                -1px -1px 0 rgba(0, 0, 0, 0.8),
+                1px -1px 0 rgba(0, 0, 0, 0.8),
+                -1px 1px 0 rgba(0, 0, 0, 0.8),
+                1px 1px 0 rgba(0, 0, 0, 0.8),
+                0 -1px 0 rgba(0, 0, 0, 0.8),
+                0 1px 0 rgba(0, 0, 0, 0.8),
+                -1px 0 0 rgba(0, 0, 0, 0.8),
+                1px 0 0 rgba(0, 0, 0, 0.8),
+                -1px -1px 2px rgba(0, 0, 0, 0.8),
+                1px -1px 2px rgba(0, 0, 0, 0.8),
+                -1px 1px 2px rgba(0, 0, 0, 0.8),
+                1px 1px 2px rgba(0, 0, 0, 0.8);
+        }
+        
+        #salvageButton,
+        #autoSalvageButton,
+        #confirmSalvageButton,
+        #salvageButtonModal {
+            background: #ef4444;
+            color: #fff;
+        }
+        
+        #salvageButton:hover,
+        #autoSalvageButton:hover,
+        #confirmSalvageButton:hover,
+        #salvageButtonModal:hover {
+            background: #dc2626;
+        }
+        
+        #equipButton,
+        #unequipButton {
+            background: #10b981;
+            color: #fff;
+        }
+        
+        #equipButton:hover,
+        #unequipButton:hover {
+            background: #059669;
+        }
+
+        .upgrade-cost {
+            color: #fbbf24;
+            font-size: 14px;
+            margin-top: 10px;
+        }
+
+        .empty-slot-text {
+            color: rgba(255, 255, 255, 0.4);
+            font-size: 12px;
+            text-align: center;
+            margin-top: 20px;
+        }
+
+        .currency-display {
+            text-align: center;
+            margin-bottom: 20px;
+            padding: 10px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 8px;
+        }
+
+        .currency-display span {
+            font-size: 18px;
+            font-weight: bold;
+            color: #fbbf24;
+        }
+
+        /* Scrollbar styling */
+        .inventory-grid::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        .inventory-grid::-webkit-scrollbar-track {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 4px;
+        }
+
+        .inventory-grid::-webkit-scrollbar-thumb {
+            background: rgba(255, 255, 255, 0.3);
+            border-radius: 4px;
+        }
+
+        .inventory-grid::-webkit-scrollbar-thumb:hover {
+            background: rgba(255, 255, 255, 0.5);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>⚔️ Rune System Prototype</h1>
+
+        <div class="currency-display">
+            Copper: <span id="copperIngots">100000</span> <span class="coin-emoji">🪙</span>
+        </div>
+
+        <div class="panel stats-panel" style="margin-bottom: 20px;">
+            <h2 style="font-size: 18px; margin-bottom: 12px;">Stats & Set Bonuses</h2>
+            <div class="stats-display" id="statsDisplay">
+                <div class="main-stats">
+                    <div class="stat-item">
+                        <div class="stat-label">ATK</div>
+                        <div class="stat-value" id="totalAtk">0</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-label">DEF</div>
+                        <div class="stat-value" id="totalDef">0</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-label">Max HP</div>
+                        <div class="stat-value" id="totalHp">0</div>
+                    </div>
+                </div>
+                <div class="other-stats">
+                    <div class="stat-item">
+                        <div class="stat-label">Speed</div>
+                        <div class="stat-value" id="totalSpeed">0</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-label">Crit %</div>
+                        <div class="stat-value" id="totalCritChance">0%</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-label">Crit Damage %</div>
+                        <div class="stat-value" id="totalCritDmgMult">0%</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-label">Counter %</div>
+                        <div class="stat-value" id="totalCounter">0%</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-label">Counter Dmg %</div>
+                        <div class="stat-value" id="totalCounterDmgMult">0%</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-label">Combo %</div>
+                        <div class="stat-value" id="totalComboChance">0%</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-label">Combo Dmg %</div>
+                        <div class="stat-value" id="totalComboDmgMult">0%</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-label">Skill Crit %</div>
+                        <div class="stat-value" id="totalSkillCritChance">0%</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-label">Skill Dmg %</div>
+                        <div class="stat-value" id="totalSkillDmgMult">0%</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-label">Burst Dmg %</div>
+                        <div class="stat-value" id="totalMainDmgMult">0%</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-label">Dodge %</div>
+                        <div class="stat-value" id="totalDodge">0%</div>
+                    </div>
+                </div>
+            </div>
+            <div class="set-bonuses" id="setBonuses">
+                <h3 style="color: #fff; margin-bottom: 10px;">Active Set Bonuses</h3>
+                <div style="color: rgba(255,255,255,0.5);">No set bonuses active</div>
+            </div>
+        </div>
+
+        <div class="controls">
+            <div class="control-row">
+                <span style="color: rgba(255,255,255,0.9); font-size: 14px; font-weight: bold; min-width: 120px;">Add 10 Runes:</span>
+                <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+                    <button id="generateRunes">Random</button>
+                    <button id="generateRunesFloor10">Floor 10</button>
+                    <button id="generateRunesFloor50">Floor 50</button>
+                    <button id="generateRunesFloor100">Floor 100</button>
+                </div>
+            </div>
+            <div class="control-row">
+                <span style="color: rgba(255,255,255,0.9); font-size: 14px; font-weight: bold; min-width: 120px;">Options:</span>
+                <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+                    <button id="addCopperIngots">Add Copper (+100K <span class="coin-emoji">🪙</span>)</button>
+                    <button id="salvageButton">Salvage Runes</button>
+                    <button id="autoSalvageButton">Salvage All Runes</button>
+                    <button id="confirmSalvageButton" style="display: none; background: #ef4444;">Confirm Salvage</button>
+                    <button id="cancelSalvageButton" style="display: none;">Cancel</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="currency-display" id="salvageTotalDisplay" style="display: none; background: rgba(239, 68, 68, 0.2); border: 2px solid #ef4444; margin-top: 15px;">
+            Salvage Return: <span id="salvageTotal">0</span> <span class="coin-emoji">🪙</span>
+        </div>
+
+        <div class="main-content">
+            <div class="panel">
+                <h2>Equipped Runes</h2>
+                <div class="rune-slots" id="runeSlots">
+                    <div class="rune-slot" data-slot="1">
+                        <div class="rune-slot-content">
+                            <span class="rune-slot-number">1</span>
+                            <div class="empty-slot-text">Empty</div>
+                        </div>
+                    </div>
+                    <div class="rune-slot" data-slot="2">
+                        <div class="rune-slot-content">
+                            <span class="rune-slot-number">2</span>
+                            <div class="empty-slot-text">Empty</div>
+                        </div>
+                    </div>
+                    <div class="rune-slot" data-slot="3">
+                        <div class="rune-slot-content">
+                            <span class="rune-slot-number">3</span>
+                            <div class="empty-slot-text">Empty</div>
+                        </div>
+                    </div>
+                    <div class="rune-slot" data-slot="4">
+                        <div class="rune-slot-content">
+                            <span class="rune-slot-number">4</span>
+                            <div class="empty-slot-text">Empty</div>
+                        </div>
+                    </div>
+                    <div class="rune-slot" data-slot="5">
+                        <div class="rune-slot-content">
+                            <span class="rune-slot-number">5</span>
+                            <div class="empty-slot-text">Empty</div>
+                        </div>
+                    </div>
+                    <div class="rune-slot" data-slot="6">
+                        <div class="rune-slot-content">
+                            <span class="rune-slot-number">6</span>
+                            <div class="empty-slot-text">Empty</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="panel">
+                <h2>Inventory</h2>
+                <div class="inventory-tabs">
+                    <button class="inventory-tab active" data-slot="all">All</button>
+                    <button class="inventory-tab" data-slot="1">Slot 1</button>
+                    <button class="inventory-tab" data-slot="2">Slot 2</button>
+                    <button class="inventory-tab" data-slot="3">Slot 3</button>
+                    <button class="inventory-tab" data-slot="4">Slot 4</button>
+                    <button class="inventory-tab" data-slot="5">Slot 5</button>
+                    <button class="inventory-tab" data-slot="6">Slot 6</button>
+                </div>
+                <div class="inventory-set-filters">
+                    <span style="color: rgba(255,255,255,0.7); font-size: 12px; margin-right: 8px;">Filter Sets:</span>
+                    <button class="set-filter-btn active" data-set="1">Wolf</button>
+                    <button class="set-filter-btn active" data-set="2">Lion</button>
+                    <button class="set-filter-btn active" data-set="3">Turtle</button>
+                    <button class="set-filter-btn active" data-set="4">Liger Claw</button>
+                    <button class="set-filter-btn active" data-set="5">Phoenix Feather</button>
+                    <button class="set-filter-btn active" data-set="6">Dragon Scale</button>
+                    <button class="set-filter-btn active" data-set="7">Poison Fang</button>
+                    <button class="set-filter-btn active" data-set="8">Twinblades</button>
+                </div>
+                <div class="inventory-grid" id="inventoryGrid">
+                    <div style="grid-column: 1 / -1; text-align: center; color: rgba(255,255,255,0.5); padding: 40px;">
+                        No runes in inventory. Click "Add 10 Random Runes" to start!
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Notes Section -->
+    <div style="margin-top: 40px; padding-top: 30px; border-top: 2px solid rgba(255, 255, 255, 0.2);">
+        <div class="panel">
+            <h2>Notes</h2>
+            
+            <div style="display: flex; gap: 20px; margin-bottom: 30px; flex-wrap: wrap;">
+                <div style="flex: 1; min-width: 300px;">
+                    <h3 style="color: #fff; margin-bottom: 15px;">All Possible Sets</h3>
+                    <div style="overflow-x: auto;">
+                        <table id="allSetsTable" style="width: 100%; border-collapse: collapse;">
+                            <thead>
+                                <tr style="background: rgba(255, 255, 255, 0.1);">
+                                    <th style="padding: 12px; text-align: left; border: 1px solid rgba(255, 255, 255, 0.2); color: #fff;">Set Name</th>
+                                    <th style="padding: 12px; text-align: center; border: 1px solid rgba(255, 255, 255, 0.2); color: #fff;">Pieces Required</th>
+                                    <th style="padding: 12px; text-align: left; border: 1px solid rgba(255, 255, 255, 0.2); color: #fff;">Set Bonus</th>
+                                </tr>
+                            </thead>
+                            <tbody id="allSetsTableBody">
+                                <!-- Will be populated by JavaScript -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                
+                <div style="flex: 1; min-width: 300px;">
+                    <h3 style="color: #fff; margin-bottom: 15px;">Primary Stats by Slot</h3>
+                    <div style="overflow-x: auto;">
+                        <table style="width: 100%; border-collapse: collapse;">
+                            <thead>
+                                <tr style="background: rgba(255, 255, 255, 0.1);">
+                                    <th style="padding: 12px; text-align: left; border: 1px solid rgba(255, 255, 255, 0.2); color: #fff;">Slot</th>
+                                    <th style="padding: 12px; text-align: left; border: 1px solid rgba(255, 255, 255, 0.2); color: #fff;">Possible Primary Stats</th>
+                                </tr>
+                            </thead>
+                    <tbody>
+                        <tr style="background: rgba(255, 255, 255, 0.05);">
+                            <td style="padding: 12px; border: 1px solid rgba(255, 255, 255, 0.2); color: #fff; font-weight: bold;">Slot 1</td>
+                            <td style="padding: 12px; border: 1px solid rgba(255, 255, 255, 0.2); color: rgba(255, 255, 255, 0.9);">ATK</td>
+                        </tr>
+                        <tr style="background: rgba(255, 255, 255, 0.05);">
+                            <td style="padding: 12px; border: 1px solid rgba(255, 255, 255, 0.2); color: #fff; font-weight: bold;">Slot 2</td>
+                            <td style="padding: 12px; border: 1px solid rgba(255, 255, 255, 0.2); color: rgba(255, 255, 255, 0.9);">Crit %, Crit Damage, Skill Crit %, Skill Damage, ATK, DEF, Max HP, ATK %, DEF %, Max HP %</td>
+                        </tr>
+                        <tr style="background: rgba(255, 255, 255, 0.05);">
+                            <td style="padding: 12px; border: 1px solid rgba(255, 255, 255, 0.2); color: #fff; font-weight: bold;">Slot 3</td>
+                            <td style="padding: 12px; border: 1px solid rgba(255, 255, 255, 0.2); color: rgba(255, 255, 255, 0.9);">Max HP</td>
+                        </tr>
+                        <tr style="background: rgba(255, 255, 255, 0.05);">
+                            <td style="padding: 12px; border: 1px solid rgba(255, 255, 255, 0.2); color: #fff; font-weight: bold;">Slot 4</td>
+                            <td style="padding: 12px; border: 1px solid rgba(255, 255, 255, 0.2); color: rgba(255, 255, 255, 0.9);">Combo %, Combo Damage, Counter %, Counter Damage, ATK, DEF, Max HP, ATK %, DEF %, Max HP %</td>
+                        </tr>
+                        <tr style="background: rgba(255, 255, 255, 0.05);">
+                            <td style="padding: 12px; border: 1px solid rgba(255, 255, 255, 0.2); color: #fff; font-weight: bold;">Slot 5</td>
+                            <td style="padding: 12px; border: 1px solid rgba(255, 255, 255, 0.2); color: rgba(255, 255, 255, 0.9);">DEF</td>
+                        </tr>
+                        <tr style="background: rgba(255, 255, 255, 0.05);">
+                            <td style="padding: 12px; border: 1px solid rgba(255, 255, 255, 0.2); color: #fff; font-weight: bold;">Slot 6</td>
+                            <td style="padding: 12px; border: 1px solid rgba(255, 255, 255, 0.2); color: rgba(255, 255, 255, 0.9);">Speed, Dodge %, Burst Damage, ATK, DEF, Max HP, ATK %, DEF %, Max HP %</td>
+                        </tr>
+                    </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+            
+            <div style="display: flex; gap: 20px; margin-top: 30px; flex-wrap: wrap;">
+                <div style="flex: 1; min-width: 400px;">
+                    <h3 style="color: #fff; margin-bottom: 15px;">Primary Stat Values by Star Level</h3>
+                    <div style="overflow-x: auto;">
+                        <table id="statValuesTable" style="width: 100%; border-collapse: collapse;">
+                            <thead>
+                                <tr style="background: rgba(255, 255, 255, 0.1);">
+                                    <th style="padding: 12px; text-align: left; border: 1px solid rgba(255, 255, 255, 0.2); color: #fff;">Stat</th>
+                                    <th style="padding: 12px; text-align: center; border: 1px solid rgba(255, 255, 255, 0.2); color: #fff;">1★</th>
+                                    <th style="padding: 12px; text-align: center; border: 1px solid rgba(255, 255, 255, 0.2); color: #fff;">2★</th>
+                                    <th style="padding: 12px; text-align: center; border: 1px solid rgba(255, 255, 255, 0.2); color: #fff;">3★</th>
+                                    <th style="padding: 12px; text-align: center; border: 1px solid rgba(255, 255, 255, 0.2); color: #fff;">4★</th>
+                                    <th style="padding: 12px; text-align: center; border: 1px solid rgba(255, 255, 255, 0.2); color: #fff;">5★</th>
+                                </tr>
+                            </thead>
+                            <tbody id="statValuesTableBody">
+                                <!-- Will be populated by JavaScript -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                
+                <div style="flex: 1; min-width: 400px;">
+                    <h3 style="color: #fff; margin-bottom: 15px;">Secondary Stat Values by Star Level</h3>
+                    <div style="overflow-x: auto;">
+                        <table id="secondaryStatValuesTable" style="width: 100%; border-collapse: collapse;">
+                            <thead>
+                                <tr style="background: rgba(255, 255, 255, 0.1);">
+                                    <th style="padding: 12px; text-align: left; border: 1px solid rgba(255, 255, 255, 0.2); color: #fff;">Stat</th>
+                                    <th style="padding: 12px; text-align: center; border: 1px solid rgba(255, 255, 255, 0.2); color: #fff;">1★</th>
+                                    <th style="padding: 12px; text-align: center; border: 1px solid rgba(255, 255, 255, 0.2); color: #fff;">2★</th>
+                                    <th style="padding: 12px; text-align: center; border: 1px solid rgba(255, 255, 255, 0.2); color: #fff;">3★</th>
+                                    <th style="padding: 12px; text-align: center; border: 1px solid rgba(255, 255, 255, 0.2); color: #fff;">4★</th>
+                                    <th style="padding: 12px; text-align: center; border: 1px solid rgba(255, 255, 255, 0.2); color: #fff;">5★</th>
+                                </tr>
+                            </thead>
+                            <tbody id="secondaryStatValuesTableBody">
+                                <!-- Will be populated by JavaScript -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+            
+            <div style="margin-top: 30px;">
+                <h3 style="color: #fff; margin-bottom: 15px;">Upgrade Costs by Star Level</h3>
+                <div style="overflow-x: auto;">
+                    <table id="upgradeCostsTable" style="width: auto; border-collapse: collapse; margin: 0 auto;">
+                        <thead>
+                            <tr style="background: rgba(255, 255, 255, 0.1);">
+                                <th style="padding: 8px 12px; text-align: center; border: 1px solid rgba(255, 255, 255, 0.2); color: #fff; font-size: 14px;">Star Level</th>
+                                <th style="padding: 8px 12px; text-align: center; border: 1px solid rgba(255, 255, 255, 0.2); color: #fff; font-size: 14px;">Min Cost</th>
+                                <th style="padding: 8px 12px; text-align: center; border: 1px solid rgba(255, 255, 255, 0.2); color: #fff; font-size: 14px;">Max Cost</th>
+                                <th style="padding: 8px 12px; text-align: center; border: 1px solid rgba(255, 255, 255, 0.2); color: #fff; font-size: 14px;">Total (1 Rune)</th>
+                                <th style="padding: 8px 12px; text-align: center; border: 1px solid rgba(255, 255, 255, 0.2); color: #fff; font-size: 14px;">Total (6 Runes)</th>
+                            </tr>
+                        </thead>
+                        <tbody id="upgradeCostsTableBody">
+                            <!-- Will be populated by JavaScript -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Rune Details Modal -->
+    <div class="modal" id="runeModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title" id="modalTitle">Rune Details</h2>
+                <button class="close-button" id="closeModal">&times;</button>
+            </div>
+            <div class="modal-section">
+                <h3 id="modalSetName">Set Name</h3>
+                <div>Slot: <span id="modalSlot">1</span></div>
+                <div>Level: <span id="modalLevel">0</span>/16</div>
+                <div>Rarity: <span id="modalRarity">Common</span></div>
+                <div>Star Level: <span id="modalStarLevel" style="display: inline-flex; align-items: center;">1</span></div>
+            </div>
+            <div class="modal-section">
+                <div class="modal-separator"></div>
+                <h3>Primary Stat</h3>
+                <div class="stat-line">
+                    <span id="modalPrimaryStatName">ATK</span>
+                    <span id="modalPrimaryStatValue">0</span>
+                </div>
+            </div>
+            <div class="modal-section">
+                <h3>Secondary Stats</h3>
+                <div id="modalSecondaryStats">
+                    <div style="color: rgba(255,255,255,0.5);">No secondary stats</div>
+                </div>
+            </div>
+            <div class="modal-section">
+                <div class="modal-separator"></div>
+                <h3>Set Bonus</h3>
+                <div id="modalSetBonus">
+                    <div style="color: rgba(255,255,255,0.5);">No set bonus</div>
+                </div>
+            </div>
+            <div class="modal-section">
+                <div class="upgrade-cost" id="upgradeCost">Upgrade Cost: 100 <span class="coin-emoji">🪙</span></div>
+            </div>
+            <div class="modal-buttons">
+                <button id="upgradeButton">Upgrade</button>
+                <button id="salvageButtonModal">Salvage</button>
+                <button id="equipButton">Equip</button>
+                <button id="unequipButton" style="display: none;">Unequip</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="rune-system.js"></script>
+    <script src="rune-ui.js"></script>
+    <script>
+        // Initialize the application
+        const runeSystem = new RuneSystem();
+        const runeUI = new RuneUI(runeSystem);
+        
+        // Generate stat values table using the rune system as single source of truth
+        function generateStatValuesTable() {
+            const tableBody = document.getElementById('statValuesTableBody');
+            // Clear existing rows
+            tableBody.innerHTML = '';
+            
+            const allStats = [
+                Stat.Atk, Stat.Def, Stat.MaxHP,
+                Stat.AtkPcnt, Stat.DefPcnt, Stat.MaxHPPcnt,
+                Stat.Speed, Stat.CritChance, Stat.CritDmgMult,
+                Stat.Counter, Stat.CounterDmgMult,
+                Stat.ComboChance, Stat.ComboDmgMult,
+                Stat.SkillCritChance, Stat.SkillDmgMult,
+                Stat.MainDmgMult, Stat.Dodge
+            ];
+            
+            allStats.forEach(stat => {
+                const row = document.createElement('tr');
+                row.style.background = 'rgba(255, 255, 255, 0.05)';
+                
+                const statNameCell = document.createElement('td');
+                statNameCell.style.padding = '12px';
+                statNameCell.style.border = '1px solid rgba(255, 255, 255, 0.2)';
+                statNameCell.style.color = '#fff';
+                statNameCell.style.fontWeight = 'bold';
+                statNameCell.textContent = runeUI.getStatName(stat);
+                row.appendChild(statNameCell);
+                
+                        // Calculate min (level 1) and max (level 16) for each star level
+                        // Use runeSystem.calculatePrimaryStatValue as the single source of truth
+                        for (let starLevel = 1; starLevel <= 5; starLevel++) {
+                            const minValue = runeSystem.calculatePrimaryStatValue(stat, 1, starLevel);
+                            const maxValue = runeSystem.calculatePrimaryStatValue(stat, 16, starLevel);
+                    const cell = document.createElement('td');
+                    cell.style.padding = '12px';
+                    cell.style.border = '1px solid rgba(255, 255, 255, 0.2)';
+                    cell.style.textAlign = 'center';
+                    cell.style.color = 'rgba(255, 255, 255, 0.9)';
+                    cell.textContent = `${runeUI.formatStatValue(stat, minValue)} - ${runeUI.formatStatValue(stat, maxValue)}`;
+                    row.appendChild(cell);
+                }
+                
+                tableBody.appendChild(row);
+            });
+        }
+        
+        // Generate secondary stat values table using the rune system as single source of truth
+        function generateSecondaryStatValuesTable() {
+            const tableBody = document.getElementById('secondaryStatValuesTableBody');
+            // Clear existing rows
+            tableBody.innerHTML = '';
+            
+            const allStats = [
+                Stat.Atk, Stat.Def, Stat.MaxHP,
+                Stat.AtkPcnt, Stat.DefPcnt, Stat.MaxHPPcnt,
+                Stat.Speed, Stat.CritChance, Stat.CritDmgMult,
+                Stat.Counter, Stat.CounterDmgMult,
+                Stat.ComboChance, Stat.ComboDmgMult,
+                Stat.SkillCritChance, Stat.SkillDmgMult,
+                Stat.MainDmgMult, Stat.Dodge
+            ];
+            
+            allStats.forEach(stat => {
+                const row = document.createElement('tr');
+                row.style.background = 'rgba(255, 255, 255, 0.05)';
+                
+                const statNameCell = document.createElement('td');
+                statNameCell.style.padding = '12px';
+                statNameCell.style.border = '1px solid rgba(255, 255, 255, 0.2)';
+                statNameCell.style.color = '#fff';
+                statNameCell.style.fontWeight = 'bold';
+                statNameCell.textContent = runeUI.getStatName(stat);
+                row.appendChild(statNameCell);
+                
+                // Calculate min (base value) and max (base + 4 upgrades) for each star level
+                // Use runeSystem methods as the single source of truth
+                for (let starLevel = 1; starLevel <= 5; starLevel++) {
+                    const minValue = runeSystem.getBaseSecondaryStatValue(stat, starLevel);
+                    const upgradeAmount = runeSystem.getSecondaryStatUpgradeAmount(stat, null, starLevel);
+                    const maxValue = minValue + (upgradeAmount * 4); // 4 upgrades possible
+                    const cell = document.createElement('td');
+                    cell.style.padding = '12px';
+                    cell.style.border = '1px solid rgba(255, 255, 255, 0.2)';
+                    cell.style.textAlign = 'center';
+                    cell.style.color = 'rgba(255, 255, 255, 0.9)';
+                    cell.textContent = `${runeUI.formatStatValue(stat, minValue)} - ${runeUI.formatStatValue(stat, maxValue)}`;
+                    row.appendChild(cell);
+                }
+                
+                tableBody.appendChild(row);
+            });
+        }
+        
+        // Generate all sets table using the rune system as single source of truth
+        function generateAllSetsTable() {
+            const tableBody = document.getElementById('allSetsTableBody');
+            // Clear existing rows
+            tableBody.innerHTML = '';
+            
+            // Get all set information from the rune system
+            const allSets = [
+                { type: RuneSetType.Wolf, piecesRequired: 2 },
+                { type: RuneSetType.Lion, piecesRequired: 2 },
+                { type: RuneSetType.Turtle, piecesRequired: 2 },
+                { type: RuneSetType.LigerClaw, piecesRequired: 4 },
+                { type: RuneSetType.PhoenixFeather, piecesRequired: 4 },
+                { type: RuneSetType.DragonScale, piecesRequired: 4 },
+                { type: RuneSetType.PoisonFang, piecesRequired: 4 },
+                { type: RuneSetType.Twinblades, piecesRequired: 4 }
+            ];
+            
+            allSets.forEach(setInfo => {
+                const bonus = runeSystem.getSetBonus(setInfo.type, setInfo.piecesRequired);
+                if (!bonus) return;
+                
+                const row = document.createElement('tr');
+                row.style.background = 'rgba(255, 255, 255, 0.05)';
+                
+                // Set name
+                const setNameCell = document.createElement('td');
+                setNameCell.style.padding = '12px';
+                setNameCell.style.border = '1px solid rgba(255, 255, 255, 0.2)';
+                setNameCell.style.color = '#fff';
+                setNameCell.style.fontWeight = 'bold';
+                setNameCell.textContent = runeUI.getSetName(setInfo.type);
+                row.appendChild(setNameCell);
+                
+                // Pieces required
+                const piecesCell = document.createElement('td');
+                piecesCell.style.padding = '12px';
+                piecesCell.style.border = '1px solid rgba(255, 255, 255, 0.2)';
+                piecesCell.style.textAlign = 'center';
+                piecesCell.style.color = 'rgba(255, 255, 255, 0.9)';
+                piecesCell.textContent = `${setInfo.piecesRequired}-piece`;
+                row.appendChild(piecesCell);
+                
+                // Set bonus
+                const bonusCell = document.createElement('td');
+                bonusCell.style.padding = '12px';
+                bonusCell.style.border = '1px solid rgba(255, 255, 255, 0.2)';
+                bonusCell.style.color = 'rgba(255, 255, 255, 0.9)';
+                bonusCell.textContent = runeUI.getSetBonusText(setInfo.type, bonus.stat, bonus.percent);
+                row.appendChild(bonusCell);
+                
+                tableBody.appendChild(row);
+            });
+        }
+        
+        // Generate upgrade costs table using the rune system as single source of truth
+        function generateUpgradeCostsTable() {
+            const tableBody = document.getElementById('upgradeCostsTableBody');
+            // Clear existing rows
+            tableBody.innerHTML = '';
+            
+            // Calculate costs for each star level
+            for (let starLevel = 1; starLevel <= 5; starLevel++) {
+                // Min cost is at level 1 (base cost)
+                const minCost = runeSystem.getUpgradeCostAtLevel(1, starLevel);
+                
+                // Max cost is at level 16
+                const maxCost = runeSystem.getUpgradeCostAtLevel(16, starLevel);
+                
+                // Total cost to upgrade from level 1 to 16
+                let totalCost = 0;
+                for (let level = 1; level <= 16; level++) {
+                    totalCost += runeSystem.getUpgradeCostAtLevel(level, starLevel);
+                }
+                
+                // Total cost for 6 runes
+                const totalCost6Runes = totalCost * 6;
+                
+                const row = document.createElement('tr');
+                row.style.background = 'rgba(255, 255, 255, 0.05)';
+                
+                // Star level
+                const starCell = document.createElement('td');
+                starCell.style.padding = '8px 12px';
+                starCell.style.border = '1px solid rgba(255, 255, 255, 0.2)';
+                starCell.style.textAlign = 'center';
+                starCell.style.color = '#fff';
+                starCell.style.fontSize = '14px';
+                starCell.textContent = `${starLevel}★`;
+                row.appendChild(starCell);
+                
+                // Min cost
+                const minCell = document.createElement('td');
+                minCell.style.padding = '8px 12px';
+                minCell.style.border = '1px solid rgba(255, 255, 255, 0.2)';
+                minCell.style.textAlign = 'center';
+                minCell.style.color = 'rgba(255, 255, 255, 0.9)';
+                minCell.style.fontSize = '14px';
+                minCell.innerHTML = minCost.toLocaleString() + ' <span class="coin-emoji">🪙</span>';
+                row.appendChild(minCell);
+                
+                // Max cost
+                const maxCell = document.createElement('td');
+                maxCell.style.padding = '8px 12px';
+                maxCell.style.border = '1px solid rgba(255, 255, 255, 0.2)';
+                maxCell.style.textAlign = 'center';
+                maxCell.style.color = 'rgba(255, 255, 255, 0.9)';
+                maxCell.style.fontSize = '14px';
+                maxCell.innerHTML = maxCost.toLocaleString() + ' <span class="coin-emoji">🪙</span>';
+                row.appendChild(maxCell);
+                
+                // Total cost for 1 rune
+                const totalCell = document.createElement('td');
+                totalCell.style.padding = '8px 12px';
+                totalCell.style.border = '1px solid rgba(255, 255, 255, 0.2)';
+                totalCell.style.textAlign = 'center';
+                totalCell.style.color = 'rgba(255, 255, 255, 0.9)';
+                totalCell.style.fontSize = '14px';
+                totalCell.innerHTML = totalCost.toLocaleString() + ' <span class="coin-emoji">🪙</span>';
+                row.appendChild(totalCell);
+                
+                // Total cost for 6 runes
+                const total6Cell = document.createElement('td');
+                total6Cell.style.padding = '8px 12px';
+                total6Cell.style.border = '1px solid rgba(255, 255, 255, 0.2)';
+                total6Cell.style.textAlign = 'center';
+                total6Cell.style.color = 'rgba(255, 255, 255, 0.9)';
+                total6Cell.style.fontSize = '14px';
+                total6Cell.innerHTML = totalCost6Runes.toLocaleString() + ' <span class="coin-emoji">🪙</span>';
+                row.appendChild(total6Cell);
+                
+                tableBody.appendChild(row);
+            }
+        }
+        
+        // Generate tables when page loads
+        generateAllSetsTable();
+        generateStatValuesTable();
+        generateSecondaryStatValuesTable();
+        generateUpgradeCostsTable();
+    </script>
+</body>
+</html>
