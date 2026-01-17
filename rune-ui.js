@@ -9,6 +9,7 @@ class RuneUI {
         this.selectedRunes = new Set();
         this.selectedInventorySlot = 'all'; // 'all' or '1'-'6'
         this.hiddenSets = new Set(); // Set of set types that are hidden (filtered out)
+        this.sortMode = 'time'; // 'time', 'rarity', or 'set'
         this.init();
     }
 
@@ -83,6 +84,46 @@ class RuneUI {
                     this.hiddenSets.add(setType);
                     btn.classList.remove('active');
                 }
+                this.updateInventory();
+            });
+        });
+
+        // Sort dropdown
+        const sortButton = document.getElementById('sortButton');
+        const sortDropdown = document.getElementById('sortDropdown');
+        const sortOptions = sortDropdown.querySelectorAll('a');
+
+        sortButton.addEventListener('click', (e) => {
+            e.stopPropagation();
+            sortDropdown.classList.toggle('show');
+        });
+
+        // Close dropdown when clicking outside
+        document.addEventListener('click', (e) => {
+            if (!sortButton.contains(e.target) && !sortDropdown.contains(e.target)) {
+                sortDropdown.classList.remove('show');
+            }
+        });
+
+        sortOptions.forEach(option => {
+            option.addEventListener('click', (e) => {
+                e.preventDefault();
+                const sortMode = option.dataset.sort;
+                this.sortMode = sortMode;
+                
+                // Update button text
+                const sortTexts = {
+                    'time': 'Sort by Received',
+                    'rarity': 'Sort by Rarity',
+                    'set': 'Sort by Sets'
+                };
+                sortButton.textContent = sortTexts[sortMode] + ' ▼';
+                
+                // Update active state
+                sortOptions.forEach(opt => opt.style.background = '');
+                option.style.background = 'rgba(59, 130, 246, 0.3)';
+                
+                sortDropdown.classList.remove('show');
                 this.updateInventory();
             });
         });
@@ -305,6 +346,37 @@ class RuneUI {
             if (rune.setType === RuneSetType.None) return true; // Show runes with no set
             return !this.hiddenSets.has(rune.setType);
         });
+        
+        // Sort based on selected sort mode
+        if (this.sortMode === 'time') {
+            // Sort by ID descending (newest first - higher ID = newer rune)
+            unequippedRunes.sort((a, b) => b.id - a.id);
+        } else if (this.sortMode === 'rarity') {
+            // Sort by rarity (Legendary first, then Epic, Rare, Uncommon, Common)
+            // If same rarity, sort by star level descending (highest stars first)
+            // If same star level, sort by ID descending (newest first)
+            unequippedRunes.sort((a, b) => {
+                if (b.rarity !== a.rarity) {
+                    return b.rarity - a.rarity; // Higher rarity first
+                }
+                if (b.starLevel !== a.starLevel) {
+                    return b.starLevel - a.starLevel; // Higher star level first
+                }
+                return b.id - a.id; // Newest first for same rarity and star level
+            });
+        } else if (this.sortMode === 'set') {
+            // Sort by set type, then by star level descending (highest stars first)
+            // If same star level, sort by rarity descending (highest rarity first)
+            unequippedRunes.sort((a, b) => {
+                if (a.setType !== b.setType) {
+                    return a.setType - b.setType; // Sort by set type
+                }
+                if (b.starLevel !== a.starLevel) {
+                    return b.starLevel - a.starLevel; // Higher star level first
+                }
+                return b.rarity - a.rarity; // Higher rarity first for same set and star level
+            });
+        }
         
         if (unequippedRunes.length === 0) {
             const message = this.selectedInventorySlot === 'all' 

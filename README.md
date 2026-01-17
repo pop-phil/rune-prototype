@@ -102,13 +102,23 @@ Works in all modern browsers:
 
 ```
 rune-prototype/
-├── index.html          # Main HTML file
-├── rune-system.js      # Core rune system logic
-├── rune-ui.js          # UI management and interactions
-├── README.md           # This file
-├── GITHUB_PAGES_SETUP.md  # GitHub Pages deployment guide
-└── deploy.ps1          # PowerShell deployment script
+├── index.html                    # Main HTML file
+├── rune-system.js                # Core rune system logic
+├── rune-ui.js                    # UI management and interactions
+├── README.md                     # This file (user guide)
+├── TECHNICAL_DOCUMENTATION.md    # Complete technical specification for re-implementation
+├── GITHUB_PAGES_SETUP.md        # GitHub Pages deployment guide
+└── deploy.ps1                   # PowerShell deployment script
 ```
+
+## For Developers
+
+If you want to re-implement this system in your own project, see **[TECHNICAL_DOCUMENTATION.md](TECHNICAL_DOCUMENTATION.md)** for:
+- Complete system architecture
+- All formulas and calculations
+- Data structures and enums
+- Implementation details
+- Testing checklist
 
 ## Deployment
 
