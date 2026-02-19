@@ -28,7 +28,7 @@ This document provides a complete technical specification for implementing a run
    - Manages rune inventory
    - Handles equipping/unequipping
    - Calculates stats and set bonuses
-   - Manages currency (Copper)
+   - Manages currency (Dust)
 
 2. **Rune** - Data class representing a single rune
    - Contains all rune properties (slot, set, rarity, stats)
@@ -166,8 +166,8 @@ The system uses 6 rune slots. Each rune has a `designatedSlot` (1-6) that determ
 
 ### Currency System
 
-- **Currency**: Copper (stored as `copperIngots` in RuneSystem)
-- **Starting Amount**: 100,000 Copper
+- **Currency**: Dust (stored as `dustAmount` in RuneSystem)
+- **Starting Amount**: 100,000 Dust
 - **Upgrade Costs**: Based on star level and current level (see Upgrade System)
 - **Salvage Return**: 20% of total investment
 
@@ -295,11 +295,11 @@ Secondary stats are **half** of primary stat base values:
 ### Upgrade Costs
 
 **Base Costs by Star Level** (at level 1):
-- 1★: 100 Copper
-- 2★: 150 Copper
-- 3★: 225 Copper
-- 4★: 350 Copper
-- 5★: 500 Copper
+- 1★: 100 Dust
+- 2★: 150 Dust
+- 3★: 225 Dust
+- 4★: 350 Dust
+- 5★: 500 Dust
 
 **Cost Formula**: `baseCost * (1.2 ^ (level - 1))`
 
@@ -337,7 +337,7 @@ totalInvestment = sum(upgradeCostAtLevel(level, starLevel)) for level 1 to curre
 
 **Formula**: `Math.floor(totalInvestment * 0.2)`
 
-Returns 20% of total investment as Copper.
+Returns 20% of total investment as Dust.
 
 ---
 
@@ -457,7 +457,7 @@ At level 1, runes start with a number of secondary stats based on rarity:
 
 2. **Control Buttons**
    - Add 10 Runes: Random, Floor 10, Floor 50, Floor 100
-   - Options: Add Copper, Salvage Runes, Salvage All Runes
+   - Options: Add Dust, Salvage Runes, Salvage All Runes
 
 3. **Equipped Runes Section**
    - 6 hexagonal slots in circular pattern
@@ -553,7 +553,7 @@ starMultiplier = starLevel * 0.2
 1. **Stat Uniqueness**: Ensure secondary stats don't duplicate primary or each other
 2. **Slot Matching**: Verify `designatedSlot` matches target slot before equipping
 3. **Level Boundaries**: Check level < 16 before upgrading
-4. **Currency Checks**: Verify sufficient Copper before upgrades
+4. **Currency Checks**: Verify sufficient Dust before upgrades
 5. **Lock State**: Check lock status before allowing salvage
 6. **Set Bonus Calculation**: Apply bonuses to percentage totals, not flat stats
 

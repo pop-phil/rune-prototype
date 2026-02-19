@@ -59,11 +59,11 @@ class RuneUI {
             console.log('Added 10 random runes (Floor 100)');
         });
 
-        // Add copper ingots button
-        document.getElementById('addCopperIngots').addEventListener('click', () => {
-            this.runeSystem.copperIngots += 100000;
+        // Add Dust button
+        document.getElementById('addDustButton').addEventListener('click', () => {
+            this.runeSystem.dustAmount += 100000;
             this.updateCurrency();
-            console.log('Added 100,000 Copper 🪙');
+            console.log('Added 100,000 Dust 🪙');
         });
 
         // Inventory tab filters
@@ -180,7 +180,7 @@ class RuneUI {
                     this.updateCurrency();
                     console.log(`Upgraded rune ${this.currentModalRune.id} to level ${this.currentModalRune.level}`);
                 } else {
-                    alert('Cannot upgrade: Insufficient Copper 🪙 or already at max level');
+                    alert('Cannot upgrade: Insufficient Dust 🪙 or already at max level');
                 }
             }
         });
@@ -202,12 +202,12 @@ class RuneUI {
                     return;
                 }
                 
-                if (!confirm(`Are you sure you want to salvage this rune? You will receive ${this.formatNumber(this.runeSystem.getSalvageReturn(rune))} Copper 🪙.`)) {
+                if (!confirm(`Are you sure you want to salvage this rune? You will receive ${this.formatNumber(this.runeSystem.getSalvageReturn(rune))} Dust 🪙.`)) {
                     return;
                 }
                 
                 const totalReturn = this.runeSystem.salvageRunes([rune.id]);
-                alert(`Salvaged rune for ${this.formatNumber(totalReturn)} Copper 🪙!`);
+                alert(`Salvaged rune for ${this.formatNumber(totalReturn)} Dust 🪙!`);
                 
                 this.closeModal();
                 this.updateUI();
@@ -248,7 +248,7 @@ class RuneUI {
     }
 
     updateCurrency() {
-        document.getElementById('copperIngots').textContent = this.formatNumber(this.runeSystem.copperIngots);
+        document.getElementById('dustAmount').textContent = this.formatNumber(this.runeSystem.dustAmount);
     }
 
     // Select inventory slot and update UI
@@ -610,7 +610,7 @@ class RuneUI {
             document.getElementById('upgradeButton').textContent = 'Max Level';
         } else {
             // Show upgrade cost
-            document.getElementById('upgradeCost').innerHTML = `Upgrade Cost: ${this.formatNumber(cost)} <span class="coin-emoji">🪙</span> (You have: ${this.formatNumber(this.runeSystem.copperIngots)} <span class="coin-emoji">🪙</span>)`;
+            document.getElementById('upgradeCost').innerHTML = `Upgrade Cost: ${this.formatNumber(cost)} <span class="coin-emoji">🪙</span> (You have: ${this.formatNumber(this.runeSystem.dustAmount)} <span class="coin-emoji">🪙</span>)`;
             document.getElementById('upgradeCost').style.color = canUpgrade ? '#10b981' : '#ef4444';
             document.getElementById('upgradeButton').innerHTML = `Upgrade ${this.formatNumber(cost)} <span class="coin-emoji">🪙</span>`;
         }
@@ -813,7 +813,7 @@ class RuneUI {
         
         const totalReturn = this.runeSystem.salvageRunes(runeIds);
         
-        alert(`Salvaged ${runeIds.length} rune(s) for ${this.formatNumber(totalReturn)} Copper 🪙!`);
+        alert(`Salvaged ${runeIds.length} rune(s) for ${this.formatNumber(totalReturn)} Dust 🪙!`);
         
         this.exitSalvageMode();
         this.updateUI();
@@ -847,7 +847,7 @@ class RuneUI {
         const runeIds = unlockableRunes.map(rune => rune.id);
         const totalReturn = this.runeSystem.salvageRunes(runeIds);
         
-        let message = `Salvaged ${runeIds.length} rune(s) for ${this.formatNumber(totalReturn)} Copper 🪙!`;
+        let message = `Salvaged ${runeIds.length} rune(s) for ${this.formatNumber(totalReturn)} Dust 🪙!`;
         if (lockedCount > 0) {
             message += `\n\n${lockedCount} locked rune(s) were skipped.`;
         }

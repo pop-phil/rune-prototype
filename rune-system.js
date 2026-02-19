@@ -91,7 +91,7 @@ class RuneSystem {
     constructor() {
         this.runeInventory = [];
         this.runeIdCounter = 1;
-        this.copperIngots = 100000; // Starting currency
+        this.dustAmount = 100000; // Starting currency
     }
 
     // Get rune by ID
@@ -159,7 +159,7 @@ class RuneSystem {
     canUpgradeRune(rune) {
         if (!rune || rune.level >= 16) return false; // Max level is 16 (ranges from 1-16)
         const cost = this.getUpgradeCost(rune);
-        return this.copperIngots >= cost;
+        return this.dustAmount >= cost;
     }
 
     // Get upgrade cost for a specific level
@@ -210,7 +210,7 @@ class RuneSystem {
         return Math.floor(totalInvestment * 0.2);
     }
 
-    // Salvage runes (remove from inventory and return copper ingots)
+    // Salvage runes (remove from inventory and return Dust)
     salvageRunes(runeIds) {
         let totalReturn = 0;
         const runesToRemove = [];
@@ -226,8 +226,8 @@ class RuneSystem {
         // Remove runes from inventory
         this.runeInventory = this.runeInventory.filter(r => !runesToRemove.includes(r.id));
 
-        // Add copper ingots
-        this.copperIngots += totalReturn;
+        // Add Dust
+        this.dustAmount += totalReturn;
 
         return totalReturn;
     }
@@ -238,7 +238,7 @@ class RuneSystem {
         if (!rune || !this.canUpgradeRune(rune)) return false;
 
         const cost = this.getUpgradeCost(rune);
-        this.copperIngots -= cost;
+        this.dustAmount -= cost;
 
         // Increase level
         rune.level++;

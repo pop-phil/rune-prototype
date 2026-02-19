@@ -30,7 +30,7 @@ A standalone web-based prototype demonstrating the complete rune system experien
   - Dragon Scale Set: +25% DEF
 
 ### Upgrade Mechanics
-- **Cost**: `(level + 1) * (starLevel * 10) + 100` Copper Ingots
+- **Cost**: `(level + 1) * (starLevel * 10) + 100` Dust
 - **Primary Stat**: Increases linearly with level based on stat type and star level
 - **Secondary Stats**: Every 4 levels (4, 8, 12, 16):
   - Reveals new secondary stat (if below rarity max and below 4 total)
@@ -42,7 +42,7 @@ A standalone web-based prototype demonstrating the complete rune system experien
 2. **Generate runes**: Click "Generate 10 Random Runes" to add runes to inventory
 3. **View runes**: Click any rune in inventory to see details
 4. **Equip runes**: Click "Equip" in the rune details modal
-5. **Upgrade runes**: Click "Upgrade" to level up runes (costs Copper Ingots)
+5. **Upgrade runes**: Click "Upgrade" to level up runes (costs Dust)
 6. **View stats**: Total stats and set bonuses update automatically
 
 ## UI Components
@@ -92,7 +92,7 @@ Works in all modern browsers:
 
 ## Notes
 
-- Starting currency: 10,000 Copper Ingots
+- Starting currency: 10,000 Dust
 - All runes start at level 0 and 1 star
 - Runes are generated with random set types, rarities, and stats
 - Set bonuses apply as percentage multipliers to total flat stats
